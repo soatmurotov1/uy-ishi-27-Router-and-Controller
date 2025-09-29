@@ -4,10 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "start": "node server.js",
-  "dev": ""
+    "start": "node server.js",
+    "dev": ""
   },
-
   "keywords": [],
   "author": "",
   "type": "module",

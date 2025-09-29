@@ -1,4 +1,4 @@
-import fs from "node:fs/promises"
+import fs from "node:fs"
 import express from "express"
 
 let posts = []
@@ -24,6 +24,7 @@ async function createPost(req, res) {
 
     }
     const newPost = {
+        id: Date.now(),
         title,
         content,
         cartegory: cartegory,
@@ -35,16 +36,16 @@ async function createPost(req, res) {
 }
 
 async function updatePost(req, res) {
-    const post = posts.find((post) => post.id == req.params)
+    const post = posts.find((post) => post.id == req.params.id)
+
     if(!post){
         res.status(404).json({ message: "Post not found"})
     }
     const { title, content, cartegory, tags } = req.body
     if(!title || !content) {
-        res.status(400).json({ message: "Title and content required"})
+        res.status(400).json({ message: "title and content required"})
 
     }
-
     post.title = title
     post.content = content
     post.cartegory = cartegory 
@@ -60,22 +61,26 @@ async function delatePost(req, res) {
         res.status(404).json({ message: "Post not found"})
 
     }
+    
     posts.splice(id, 1)
-    res.status(204).send()
-}
 
-async function sreachPost(req, res) {
-    const { matn } = req.query
-    if(!matn) {
-        res.json(posts)
+    res.status(204).json({ message: "Post delated"})
 
-    }
-    const kichik = matn.toLowercase()
-    const result = posts.filter((post)=>post.title.inludes(search) || post.content.inludes(search) || post.category.includes(search))
-    if(!result) {
-        res.status(404).json({ message: "Post not found"})
-    }
+    
 }
 
 
-export {getPost, getOnePost, createPost, updatePost, delatePost, sreachPost }
+async function searchPost(req, res) {
+    const { matn } = req.query;
+    let result = posts;
+
+    if (matn) {
+        result = posts.filter((post) => post.title.includes(matn) || post.content.includes(matn) || post.category.includes(matn) || post.tags.some(tag => tag.includes(matn)) || post.id.toString().includes(matn)
+        );
+    }
+
+    return res.json(result);
+}
+
+
+export {getPost, getOnePost, createPost, updatePost, delatePost, searchPost }
